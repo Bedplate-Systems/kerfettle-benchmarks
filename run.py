@@ -31,7 +31,7 @@ def main():
         "C": [clang, "-O2", "-c", "kernels/mix.c", "-o"],
         "C++": [clang, "-O2", "-c", "kernels/mix.cpp", "-o"],
         "Rust": ["rustc", "--crate-type=lib", "--emit=obj", "-Copt-level=2", "-Cpanic=abort", "kernels/mix.rs", "-o"],
-        "Zig": ["zig", "build-obj", "-O", "ReleaseFast", "kernels/mix.zig"],
+        "Zig": ["zig", "build-obj", "-mcpu", "baseline", "-O", "ReleaseFast", "kernels/mix.zig"],
     }
     data = {"system": platform.platform(), "arch": platform.machine(), "cpu": platform.processor(),
             "logical_cpus": os.cpu_count(), "versions": {}, "runs": {}}
@@ -56,7 +56,7 @@ def main():
             for seed in [0, 1, 0x7fffffff, 0xffffffff]:
                 for count in [0, 1, 2, 31, 1000]:
                     sample(seed, count, 1)
-            inputs = [17, 100003, 500]
+            inputs = [17, 100003, 20000]
             samples = [sample(*inputs) for _ in range(5)]
             data["runs"][name] = dict(build=build, link=link, inputs=inputs, seconds=samples,
                                       compile_seconds=compile_seconds, object_bytes=obj.stat().st_size,
