@@ -12,8 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          repository: Bedplate-Systems/swarf
-          ref: 2f287d9f3e29d8044c5b1dfd8af8d6f3f3d964ac
+          repository: Bedplate-Systems/kerfettle
+          ref: 101606477366b50003e5a636089b9c7d0a4d47d6
           path: compiler
           persist-credentials: false
       - run: cargo build --manifest-path compiler/Cargo.toml --release --locked
@@ -23,7 +23,7 @@ jobs:
           $zigDir = python -c "import ziglang;print(ziglang.__path__[0])"
           $env:PATH = "$zigDir$([IO.Path]::PathSeparator)$env:PATH"
           $suffix = if ($IsWindows) { '.exe' } else { '' }
-          python run.py --swarf "compiler/target/release/swarf$suffix" --out ci.json
+          python run.py --kerfettle "compiler/target/release/kerfettle$suffix" --out ci.json
       - uses: actions/upload-artifact@v4
         with:
           name: raw-${{ matrix.os }}

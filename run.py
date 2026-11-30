@@ -22,12 +22,12 @@ def oracle(seed, steps):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--swarf", required=True, type=Path)
+    parser.add_argument("--kerfettle", required=True, type=Path)
     args = parser.parse_args()
-    swarf = str(args.swarf.resolve(strict=True))
-    clang = os.environ.get("SWARF_CLANG", "clang")
+    kerfettle = str(args.kerfettle.resolve(strict=True))
+    clang = os.environ.get("KERFETTLE_CLANG", "clang")
     commands = {
-        "Swarf": [swarf, "build", "kernels/mix.sw", "--object", "-o"],
+        "Kerfettle": [kerfettle, "build", "kernels/mix.kft", "--object", "-o"],
         "C": [clang, "-O2", "-c", "kernels/mix.c", "-o"],
         "C++": [clang, "-O2", "-c", "kernels/mix.cpp", "-o"],
         "Rust": ["rustc", "--crate-type=lib", "--emit=obj", "-Copt-level=2", "-Cpanic=abort", "kernels/mix.rs", "-o"],

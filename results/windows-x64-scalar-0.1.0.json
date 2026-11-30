@@ -1,0 +1,184 @@
+{
+  "system": "Windows-11-10.0.26200-SP0",
+  "arch": "AMD64",
+  "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "logical_cpus": 12,
+  "versions": {
+    "Swarf": "swarf 0.1.0",
+    "C": "clang version 20.1.8\nTarget: x86_64-pc-windows-msvc\nThread model: posix\nInstalledDir: B:\\Project\\Bedplate\\.tools\\llvm\\bin",
+    "C++": "clang version 20.1.8\nTarget: x86_64-pc-windows-msvc\nThread model: posix\nInstalledDir: B:\\Project\\Bedplate\\.tools\\llvm\\bin",
+    "Rust": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "Zig": "0.14.1"
+  },
+  "runs": {
+    "Swarf": {
+      "build": [
+        "B:\\Project\\Bedplate\\swarf\\target\\release\\swarf.exe",
+        "build",
+        "kernels/mix.sw",
+        "--object",
+        "-o",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\Swarf.o"
+      ],
+      "link": [
+        "B:/Project/Bedplate/.tools/llvm/bin/clang.exe",
+        "-O2",
+        "host.c",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\Swarf.o",
+        "-o",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\Swarf.exe"
+      ],
+      "inputs": [
+        17,
+        100003,
+        20000
+      ],
+      "seconds": [
+        0.241,
+        0.252,
+        0.271,
+        0.24,
+        0.243
+      ],
+      "compile_seconds": 0.19272600000113016,
+      "object_bytes": 494,
+      "executable_bytes": 142848
+    },
+    "C": {
+      "build": [
+        "B:/Project/Bedplate/.tools/llvm/bin/clang.exe",
+        "-O2",
+        "-c",
+        "kernels/mix.c",
+        "-o",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\C.o"
+      ],
+      "link": [
+        "B:/Project/Bedplate/.tools/llvm/bin/clang.exe",
+        "-O2",
+        "host.c",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\C.o",
+        "-o",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\C.exe"
+      ],
+      "inputs": [
+        17,
+        100003,
+        20000
+      ],
+      "seconds": [
+        0.24,
+        0.24,
+        0.242,
+        0.239,
+        0.239
+      ],
+      "compile_seconds": 0.09072119999473216,
+      "object_bytes": 494,
+      "executable_bytes": 142848
+    },
+    "C++": {
+      "build": [
+        "B:/Project/Bedplate/.tools/llvm/bin/clang.exe",
+        "-O2",
+        "-c",
+        "kernels/mix.cpp",
+        "-o",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\C++.o"
+      ],
+      "link": [
+        "B:/Project/Bedplate/.tools/llvm/bin/clang.exe",
+        "-O2",
+        "host.c",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\C++.o",
+        "-o",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\C++.exe"
+      ],
+      "inputs": [
+        17,
+        100003,
+        20000
+      ],
+      "seconds": [
+        0.237,
+        0.242,
+        0.239,
+        0.237,
+        0.238
+      ],
+      "compile_seconds": 0.09564289999980247,
+      "object_bytes": 494,
+      "executable_bytes": 142848
+    },
+    "Rust": {
+      "build": [
+        "rustc",
+        "--crate-type=lib",
+        "--emit=obj",
+        "-Copt-level=2",
+        "-Cpanic=abort",
+        "kernels/mix.rs",
+        "-o",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\Rust.o"
+      ],
+      "link": [
+        "B:/Project/Bedplate/.tools/llvm/bin/clang.exe",
+        "-O2",
+        "host.c",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\Rust.o",
+        "-o",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\Rust.exe"
+      ],
+      "inputs": [
+        17,
+        100003,
+        20000
+      ],
+      "seconds": [
+        0.58,
+        0.583,
+        0.496,
+        0.351,
+        0.435
+      ],
+      "compile_seconds": 1.7297439000030863,
+      "object_bytes": 498,
+      "executable_bytes": 142848
+    },
+    "Zig": {
+      "build": [
+        "zig",
+        "build-obj",
+        "-mcpu",
+        "baseline",
+        "-O",
+        "ReleaseFast",
+        "kernels/mix.zig",
+        "-femit-bin=B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\Zig.o"
+      ],
+      "link": [
+        "B:/Project/Bedplate/.tools/llvm/bin/clang.exe",
+        "-O2",
+        "host.c",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\Zig.o",
+        "-o",
+        "B:\\Project\\Bedplate\\.tools\\tmpbplvlplk\\Zig.exe"
+      ],
+      "inputs": [
+        17,
+        100003,
+        20000
+      ],
+      "seconds": [
+        0.468,
+        0.365,
+        0.522,
+        0.403,
+        0.3
+      ],
+      "compile_seconds": 0.24821910000173375,
+      "object_bytes": 1572,
+      "executable_bytes": 142848
+    }
+  }
+}
