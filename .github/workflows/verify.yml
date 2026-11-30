@@ -10,6 +10,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - run: python check_table.py
       - uses: actions/checkout@v4
         with:
           repository: Bedplate-Systems/kerfettle
