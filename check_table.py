@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from statistics import median
 
-from distance.report import ARCHIVE, table_rows
+from distance.report import ARCHIVE, BATCH_ARCHIVE, table_rows
 
 root = Path(__file__).resolve().parent
 report = json.loads((root / "results/windows-x64.json").read_text(encoding="utf-8"))
@@ -28,3 +28,10 @@ expected = list(table_rows(ARCHIVE))
 if rows != expected:
     raise SystemExit("README distance rows differ from archived measurements")
 print(f"Verified distance table and sample order across {len(expected)} footprints")
+
+section = readme.split("## Batched squared differences", 1)[1].split("\n## ", 1)[0]
+rows = [line for line in section.splitlines() if line.startswith("| ")][1:]
+expected = list(table_rows(BATCH_ARCHIVE, batch=True))
+if rows != expected:
+    raise SystemExit("README batch rows differ from archived measurements")
+print(f"Verified batch table and sample order across {len(expected)} footprints")

@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Bedplate-Systems/kerfettle
-          ref: 12be36719ce0b04513f6a743125d484645cf3258
+          ref: 5920378e8ccc410b4a8330884bac97df0feb0dcf
           path: compiler
           persist-credentials: false
       - run: cargo build --manifest-path compiler/Cargo.toml --release --locked
@@ -37,9 +37,22 @@ jobs:
           ./distance-bench.exe | Set-Content -Encoding ascii distance-ci.csv
           if ($LASTEXITCODE) { exit 1 }
           python distance/report.py distance-ci.csv
+      - name: Verify writable batch kernels
+        shell: pwsh
+        run: |
+          ./compiler/target/release/kerfettle build batch-distance/kernel.kft --object -o batch.o
+          if ($LASTEXITCODE) { exit 1 }
+          clang++ -O2 -ffp-contract=off -c batch-distance/reference.cpp -o batch-cpp.o
+          if ($LASTEXITCODE) { exit 1 }
+          clang++ -O2 batch-distance/host.cpp batch.o batch-cpp.o -o batch-distance.exe
+          if ($LASTEXITCODE) { exit 1 }
+          ./batch-distance.exe | Set-Content -Encoding ascii batch-ci.csv
+          if ($LASTEXITCODE) { exit 1 }
+          python distance/report.py --batch batch-ci.csv
       - uses: actions/upload-artifact@v4
         with:
           name: raw-${{ matrix.os }}
           path: |
             ci.json
             distance-ci.csv
+            batch-ci.csv

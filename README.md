@@ -2,6 +2,29 @@
 
 The first workload is an integer recurrence modulo 2^32. Each compiler builds a kernel object. The same C harness links to each object, supplies runtime inputs and times the loop. A Python affine-transform reference validates boundary cases before sampling and checks every timed result.
 
+## Batched squared differences · Windows x64
+
+The kernels read two arrays of binary64 coordinates and write one squared difference per pair into a caller-owned buffer. The footprint includes both inputs and the output. Each sample computes 16,777,216 results. Ten pairs per size alternate execution order. Each sample starts with a reset output buffer. The harness checks every output element against an integer reference after the timed calls. GB/s counts logical reads and writes, including accesses served by cache.
+
+| Input and output footprint | Calls per sample | Kerfettle ms, median (range) | C++ ms, median (range) | Kerfettle GB/s | C++ GB/s |
+|---|---:|---:|---:|---:|---:|
+| 6 KiB | 65,536 | 2.759 (2.655–3.720) | 2.964 (2.886–3.499) | 145.94 | 135.83 |
+| 24 KiB | 16,384 | 2.299 (2.208–3.337) | 2.637 (2.582–3.157) | 175.14 | 152.70 |
+| 96 KiB | 4,096 | 3.090 (3.044–4.178) | 3.146 (3.024–3.975) | 130.33 | 128.00 |
+| 384 KiB | 1,024 | 4.729 (4.218–5.301) | 4.867 (4.256–5.602) | 85.14 | 82.74 |
+| 1.5 MiB | 256 | 4.183 (3.605–5.356) | 3.772 (3.461–4.962) | 96.25 | 106.75 |
+| 6 MiB | 64 | 4.171 (3.713–5.512) | 3.885 (3.623–4.648) | 96.54 | 103.63 |
+| 24 MiB | 16 | 30.035 (22.327–38.716) | 31.927 (21.558–40.936) | 13.41 | 12.61 |
+| 96 MiB | 4 | 35.629 (28.052–46.847) | 34.958 (28.416–46.962) | 11.30 | 11.52 |
+
+Measured on AMD Ryzen 5 5500, Windows x64 build 26300, with Kerfettle 0.1.7 (5920378) and Clang++ 20.1.8 at O2, without fast math or link-time optimization. [All 160 samples](results/batch-distance-windows-x64.csv) · [Kerfettle kernel](batch-distance/kernel.kft) · [C++ reference](batch-distance/reference.cpp).
+
+    kerfettle build batch-distance/kernel.kft --object -o kernel.o
+    clang++ -O2 -ffp-contract=off -c batch-distance/reference.cpp -o reference.o
+    clang++ -O2 batch-distance/host.cpp kernel.o reference.o -o batch-distance.exe
+    ./batch-distance.exe > batch.csv
+    python distance/report.py --batch batch.csv
+
 ## Squared distance of coordinate buffers · Windows x64
 
 One CPU thread computes half the sum of squared coordinate differences over identical `f64` buffers. The footprint is the combined size of both input arrays. Every sample processes 33,554,432 coordinate pairs by rereading the buffers. The number of calls varies with footprint. Ten pairs per size alternate which implementation runs first, after one warm-up call each.
