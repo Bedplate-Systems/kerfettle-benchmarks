@@ -4,23 +4,31 @@ The first workload is an integer recurrence modulo 2^32. Each compiler builds a 
 
 ## Squared distance of coordinate buffers · Windows x64
 
-One CPU thread computes half the sum of squared coordinate differences over two contiguous arrays of 1,048,576 doubles (16 MiB total). Both kernels borrow the same buffers and accumulate in input order. Each timed sample covers 32 calls. Ten pairs alternate which implementation runs first, after one warm-up call each.
+One CPU thread computes half the sum of squared coordinate differences over identical `f64` buffers. The footprint is the combined size of both input arrays. Every sample processes 33,554,432 coordinate pairs by rereading the buffers. The number of calls varies with footprint. Ten pairs per size alternate which implementation runs first, after one warm-up call each.
 
-| Kernel | Median, ms | Minimum, ms | Maximum, ms |
-|---|---:|---:|---:|
-| Kerfettle | 27.850 | 26.783 | 32.579 |
-| C++ | 28.657 | 26.888 | 31.701 |
+| Input footprint | Calls per sample | Kerfettle ms, median (range) | C++ ms, median (range) | Kerfettle GB/s | C++ GB/s |
+|---|---:|---:|---:|---:|---:|
+| 4 KiB | 131,072 | 21.991 (21.844–22.276) | 21.806 (21.752–21.884) | 24.41 | 24.62 |
+| 16 KiB | 32,768 | 23.542 (23.443–24.027) | 23.562 (23.431–23.834) | 22.81 | 22.79 |
+| 64 KiB | 8,192 | 23.863 (23.743–24.078) | 23.794 (23.756–24.271) | 22.50 | 22.56 |
+| 256 KiB | 2,048 | 23.956 (23.852–24.297) | 23.963 (23.863–24.386) | 22.41 | 22.40 |
+| 1 MiB | 512 | 24.099 (24.050–24.192) | 24.083 (23.928–24.251) | 22.28 | 22.29 |
+| 4 MiB | 128 | 24.068 (23.949–24.540) | 24.100 (24.045–24.422) | 22.31 | 22.28 |
+| 16 MiB | 32 | 26.017 (25.798–26.453) | 26.308 (25.859–27.488) | 20.64 | 20.41 |
+| 64 MiB | 8 | 27.844 (27.353–28.701) | 27.519 (26.840–28.755) | 19.28 | 19.51 |
+| 256 MiB | 2 | 27.774 (27.110–31.613) | 27.658 (26.903–29.811) | 19.33 | 19.41 |
 
-The ranges overlap. These measurements cover repeated calls on this host. Allocation and input generation occur before timing. The harness checks every return value against an independent integer sum. Coordinates are multiples of 1/8, and every intermediate sum for this dataset is exactly representable in binary64.
+GB/s divides the total logical input bytes read by the median duration. Repeated reads may be served from cache. These rates include arithmetic, bounds checks, call overhead, and validation of returned values. Allocation and input generation precede timing. The harness independently computes the expected value with integer arithmetic. Coordinates are multiples of 1/8, and every intermediate sum for this dataset is exactly representable in binary64.
 
-Windows x64 build 26300, AMD64 Family 25 Model 80 Stepping 0, 12 logical CPUs. Kerfettle 0.1.6 (12be367) and Clang++ 20.1.8 target x86_64-pc-windows-msvc at O2, without fast math or link-time optimization. [All 20 samples in execution order](results/distance-windows-x64.csv) · [Kerfettle kernel](distance/kernel.kft) · [C++ kernel](distance/reference.cpp).
+Measured on AMD Ryzen 5 5500 (12 logical CPUs), Windows x64 build 26300. Kerfettle 0.1.6 (12be367) and Clang++ 20.1.8 target x86_64-pc-windows-msvc at O2, without fast math or link-time optimization. [All 180 samples in execution order](results/distance-sizes-windows-x64.csv) · [Earlier standalone 16 MiB run](results/distance-windows-x64.csv) · [Kerfettle kernel](distance/kernel.kft) · [C++ kernel](distance/reference.cpp).
 
 To reproduce with these compilers on PATH, run from the repository root in an x64 developer shell:
 
     kerfettle build distance/kernel.kft --object -o kernel.o
     clang++ -O2 -ffp-contract=off -c distance/reference.cpp -o reference.o
     clang++ -O2 distance/host.cpp kernel.o reference.o -o distance-bench.exe
-    ./distance-bench.exe
+    ./distance-bench.exe > distance.csv
+    python distance/report.py distance.csv
 
 ## Arithmetic benchmark · Windows x64
 

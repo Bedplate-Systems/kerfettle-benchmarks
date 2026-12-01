@@ -34,8 +34,12 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           clang++ -O2 distance/host.cpp distance.o distance-cpp.o -o distance-bench.exe
           if ($LASTEXITCODE) { exit 1 }
-          ./distance-bench.exe
+          ./distance-bench.exe | Set-Content -Encoding ascii distance-ci.csv
+          if ($LASTEXITCODE) { exit 1 }
+          python distance/report.py distance-ci.csv
       - uses: actions/upload-artifact@v4
         with:
           name: raw-${{ matrix.os }}
-          path: ci.json
+          path: |
+            ci.json
+            distance-ci.csv
