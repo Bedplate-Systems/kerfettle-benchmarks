@@ -6,7 +6,7 @@
 #include <vector>
 
 using Kernel = int32_t(const double*, int32_t, const double*, int32_t, double*, int32_t);
-extern "C" Kernel fill_squared_deltas, cpp_batch;
+extern "C" Kernel fill_squared_deltas, checked_squared_deltas, cpp_batch;
 
 static void measure(int32_t count) {
     const int calls = (1 << 24) / count;
@@ -36,14 +36,21 @@ static void measure(int32_t count) {
         }
         return std::chrono::duration<double, std::milli>(elapsed).count();
     };
-    sample(fill_squared_deltas, 1);
-    sample(cpp_batch, 1);
-    for (int pair = 0; pair < 10; ++pair) {
-        for (int position = 0; position < 2; ++position) {
-            const bool cpp = (pair + position) % 2;
-            const double ms = sample(cpp ? cpp_batch : fill_squared_deltas, calls);
-            std::printf("%d,%d,%d,%d,%s,%.6f\n", count, calls, pair + 1, position + 1,
-                        cpp ? "C++" : "Kerfettle", ms);
+    const struct { const char* name; Kernel* kernel; } variants[] = {
+        {"Kerfettle for", fill_squared_deltas},
+        {"Kerfettle while", checked_squared_deltas},
+        {"C++", cpp_batch},
+    };
+    for (const auto& variant : variants) sample(variant.kernel, 1);
+    // Each permutation is used twice, balancing all orders.
+    constexpr int orders[][3] = {{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+                                 {2, 1, 0}, {1, 0, 2}, {0, 2, 1}};
+    for (int round = 0; round < 12; ++round) {
+        for (int position = 0; position < 3; ++position) {
+            const auto& variant = variants[orders[round % 6][position]];
+            const double ms = sample(variant.kernel, calls);
+            std::printf("%d,%d,%d,%d,%s,%.6f\n", count, calls, round + 1, position + 1,
+                        variant.name, ms);
         }
     }
 }

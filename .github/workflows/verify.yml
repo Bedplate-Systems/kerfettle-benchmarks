@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Bedplate-Systems/kerfettle
-          ref: 5920378e8ccc410b4a8330884bac97df0feb0dcf
+          ref: 9e418b0bd03a1be61029bd2008a3b59e47a31ef5
           path: compiler
           persist-credentials: false
       - run: cargo build --manifest-path compiler/Cargo.toml --release --locked
@@ -42,13 +42,15 @@ jobs:
         run: |
           ./compiler/target/release/kerfettle build batch-distance/kernel.kft --object -o batch.o
           if ($LASTEXITCODE) { exit 1 }
+          ./compiler/target/release/kerfettle build batch-distance/checked.kft --object -o checked.o
+          if ($LASTEXITCODE) { exit 1 }
           clang++ -O2 -ffp-contract=off -c batch-distance/reference.cpp -o batch-cpp.o
           if ($LASTEXITCODE) { exit 1 }
-          clang++ -O2 batch-distance/host.cpp batch.o batch-cpp.o -o batch-distance.exe
+          clang++ -O2 batch-distance/host.cpp batch.o checked.o batch-cpp.o -o batch-distance.exe
           if ($LASTEXITCODE) { exit 1 }
           ./batch-distance.exe | Set-Content -Encoding ascii batch-ci.csv
           if ($LASTEXITCODE) { exit 1 }
-          python distance/report.py --batch batch-ci.csv
+          python distance/report.py --compare batch-ci.csv
       - uses: actions/upload-artifact@v4
         with:
           name: raw-${{ matrix.os }}

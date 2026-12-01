@@ -4,26 +4,27 @@ The first workload is an integer recurrence modulo 2^32. Each compiler builds a 
 
 ## Batched squared differences · Windows x64
 
-The kernels read two arrays of binary64 coordinates and write one squared difference per pair into a caller-owned buffer. The footprint includes both inputs and the output. Each sample computes 16,777,216 results. Ten pairs per size alternate execution order. Each sample starts with a reset output buffer. The harness checks every output element against an integer reference after the timed calls. GB/s counts logical reads and writes, including accesses served by cache.
+The kernels read two arrays of binary64 coordinates and write one squared difference per pair into a caller-owned buffer. The footprint includes both inputs and the output. Each sample computes 16,777,216 results. Twelve rounds per footprint balance all six execution orders of Kerfettle `for`, Kerfettle `while`, and C++. Each sample starts with a reset output buffer. The harness checks every output element against an integer reference after the timed calls.
 
-| Input and output footprint | Calls per sample | Kerfettle ms, median (range) | C++ ms, median (range) | Kerfettle GB/s | C++ GB/s |
+| Input and output footprint | Calls per sample | Kerfettle for ms, median (range) | Kerfettle while ms, median (range) | C++ ms, median (range) | While / for median |
 |---|---:|---:|---:|---:|---:|
-| 6 KiB | 65,536 | 2.759 (2.655–3.720) | 2.964 (2.886–3.499) | 145.94 | 135.83 |
-| 24 KiB | 16,384 | 2.299 (2.208–3.337) | 2.637 (2.582–3.157) | 175.14 | 152.70 |
-| 96 KiB | 4,096 | 3.090 (3.044–4.178) | 3.146 (3.024–3.975) | 130.33 | 128.00 |
-| 384 KiB | 1,024 | 4.729 (4.218–5.301) | 4.867 (4.256–5.602) | 85.14 | 82.74 |
-| 1.5 MiB | 256 | 4.183 (3.605–5.356) | 3.772 (3.461–4.962) | 96.25 | 106.75 |
-| 6 MiB | 64 | 4.171 (3.713–5.512) | 3.885 (3.623–4.648) | 96.54 | 103.63 |
-| 24 MiB | 16 | 30.035 (22.327–38.716) | 31.927 (21.558–40.936) | 13.41 | 12.61 |
-| 96 MiB | 4 | 35.629 (28.052–46.847) | 34.958 (28.416–46.962) | 11.30 | 11.52 |
+| 6 KiB | 65,536 | 2.640 (2.494–3.738) | 2.626 (2.507–3.107) | 3.069 (2.995–4.552) | 0.99× |
+| 24 KiB | 16,384 | 2.232 (2.212–3.405) | 2.218 (2.187–3.583) | 2.698 (2.635–3.598) | 0.99× |
+| 96 KiB | 4,096 | 3.327 (3.116–4.321) | 3.288 (3.119–4.140) | 3.203 (3.120–4.860) | 0.99× |
+| 384 KiB | 1,024 | 4.779 (4.368–5.678) | 4.932 (4.379–6.428) | 4.539 (4.349–5.694) | 1.03× |
+| 1.5 MiB | 256 | 5.130 (4.383–6.884) | 5.680 (4.531–6.678) | 4.984 (4.479–6.054) | 1.11× |
+| 6 MiB | 64 | 5.574 (4.952–6.540) | 5.632 (4.900–6.747) | 5.555 (4.875–6.688) | 1.01× |
+| 24 MiB | 16 | 24.736 (19.469–32.478) | 24.193 (19.953–28.554) | 23.343 (19.272–26.734) | 0.98× |
+| 96 MiB | 4 | 31.363 (29.235–32.862) | 31.344 (29.597–34.425) | 31.036 (29.739–34.002) | 1.00× |
 
-Measured on AMD Ryzen 5 5500, Windows x64 build 26300, with Kerfettle 0.1.7 (5920378) and Clang++ 20.1.8 at O2, without fast math or link-time optimization. [All 160 samples](results/batch-distance-windows-x64.csv) · [Kerfettle kernel](batch-distance/kernel.kft) · [C++ reference](batch-distance/reference.cpp).
+Measured on AMD Ryzen 5 5500, Windows x64 build 26300, with Kerfettle 0.1.8 (9e418b0) and Clang++ 20.1.8 at O2, without fast math or link-time optimization. Both Kerfettle variants use the same compiler. [All 288 samples](results/batch-for-windows-x64.csv) · [Earlier 0.1.7 data](results/batch-distance-windows-x64.csv).
 
     kerfettle build batch-distance/kernel.kft --object -o kernel.o
+    kerfettle build batch-distance/checked.kft --object -o checked.o
     clang++ -O2 -ffp-contract=off -c batch-distance/reference.cpp -o reference.o
-    clang++ -O2 batch-distance/host.cpp kernel.o reference.o -o batch-distance.exe
+    clang++ -O2 batch-distance/host.cpp kernel.o checked.o reference.o -o batch-distance.exe
     ./batch-distance.exe > batch.csv
-    python distance/report.py --batch batch.csv
+    python distance/report.py --compare batch.csv
 
 ## Squared distance of coordinate buffers · Windows x64
 
