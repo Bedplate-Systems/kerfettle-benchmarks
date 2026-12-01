@@ -20,6 +20,19 @@ Five timed runs of the same 32-bit recurrence per compiler. Each run starts at 1
 
 ## Reproduce the measurements
 
+### Zero-copy CPU buffer
+
+A C++ host passes the same 4 MiB buffer to Kerfettle and C++ without copying. Each sample sums 1,048,576 i32 values 256 times, checks every result, and alternates implementation order across seven samples. Median time on the Windows x64 host above was **11.107 ms for Kerfettle** and **11.190 ms for C++**. The ranges overlap. These warm-buffer measurements cover a single CPU kernel. [Raw samples](results/slices-windows-x64.csv).
+
+Use Kerfettle 0.1.5 (d137602) and Clang 20.1.8 on x64 in a developer shell. Build separate translation units without LTO:
+
+    kerfettle build slices/sum.kft --object -o kernel.o
+    clang++ -O2 -fwrapv -c slices/reference.cpp -o reference.o
+    clang++ -O2 slices/host.cpp kernel.o reference.o -o slice-bench.exe
+    ./slice-bench.exe
+
+### Scalar recurrence
+
 Use a host x64 developer shell with Clang, Rust, Zig 0.14.1 and Python on PATH. Set KERFETTLE_CLANG if necessary. Build Kerfettle with cargo build --release --locked at revision 101606477366b50003e5a636089b9c7d0a4d47d6. From this directory run:
 
     python run.py --kerfettle /absolute/path/to/kerfettle --out raw.json

@@ -1,0 +1,9 @@
+fn slice_sum(values: []i32) -> i32 {
+    var sum = 0;
+    var i = 0;
+    while i < values.len {
+        sum = sum + values[i];
+        i = i + 1;
+    }
+    return sum;
+}
