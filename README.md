@@ -2,6 +2,26 @@
 
 The first workload is an integer recurrence modulo 2^32. Each compiler builds a kernel object. The same C harness links to each object, supplies runtime inputs and times the loop. A Python affine-transform reference validates boundary cases before sampling and checks every timed result.
 
+## Squared distance of coordinate buffers · Windows x64
+
+One CPU thread computes half the sum of squared coordinate differences over two contiguous arrays of 1,048,576 doubles (16 MiB total). Both kernels borrow the same buffers and accumulate in input order. Each timed sample covers 32 calls. Ten pairs alternate which implementation runs first, after one warm-up call each.
+
+| Kernel | Median, ms | Minimum, ms | Maximum, ms |
+|---|---:|---:|---:|
+| Kerfettle | 27.850 | 26.783 | 32.579 |
+| C++ | 28.657 | 26.888 | 31.701 |
+
+The ranges overlap. These measurements cover repeated calls on this host. Allocation and input generation occur before timing. The harness checks every return value against an independent integer sum. Coordinates are multiples of 1/8, and every intermediate sum for this dataset is exactly representable in binary64.
+
+Windows x64 build 26300, AMD64 Family 25 Model 80 Stepping 0, 12 logical CPUs. Kerfettle 0.1.6 (12be367) and Clang++ 20.1.8 target x86_64-pc-windows-msvc at O2, without fast math or link-time optimization. [All 20 samples in execution order](results/distance-windows-x64.csv) · [Kerfettle kernel](distance/kernel.kft) · [C++ kernel](distance/reference.cpp).
+
+To reproduce with these compilers on PATH, run from the repository root in an x64 developer shell:
+
+    kerfettle build distance/kernel.kft --object -o kernel.o
+    clang++ -O2 -ffp-contract=off -c distance/reference.cpp -o reference.o
+    clang++ -O2 distance/host.cpp kernel.o reference.o -o distance-bench.exe
+    ./distance-bench.exe
+
 ## Arithmetic benchmark · Windows x64
 
 Five timed runs of the same 32-bit recurrence per compiler. Each run starts at 17 and makes 20,000 calls of 100,003 steps. All outputs passed an independent modular-arithmetic reference. Lower elapsed times indicate shorter runs.
