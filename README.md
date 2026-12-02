@@ -2,6 +2,8 @@
 
 The first workload is an integer recurrence modulo 2^32. Each compiler builds a kernel object. The same C harness links to each object, supplies runtime inputs and times the loop. A Python affine-transform reference validates boundary cases before sampling and checks every timed result.
 
+The [performance guide](https://bedplate-systems.github.io/kerfettle-docs/performance/) explains how to interpret and reproduce these measurements.
+
 ## Batched squared differences · Windows x64
 
 The kernels read two arrays of binary64 coordinates and write one squared difference per pair into a caller-owned buffer. The footprint includes both inputs and the output. Each sample computes 16,777,216 results. Twelve rounds per footprint balance all six execution orders of Kerfettle `for`, Kerfettle `while`, and C++. Each sample starts with a reset output buffer. The harness checks every output element against an integer reference after the timed calls.
